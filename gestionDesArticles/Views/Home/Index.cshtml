@@ -1,8 +1,75 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Accueil";
+    ViewData["HideCategoryBar"] = true;
+
+    var produits = (List<GestionDesArticles.Models.Product>)ViewBag.Produits;
+    var categories = (List<GestionDesArticles.ViewModels.CategorieCompte>)ViewBag.Categories;
+
+    int nbArticles = (int)ViewBag.NbArticles;
+    int nbCategories = (int)ViewBag.NbCategories;
+    int enStock = (int)ViewBag.EnStock;
+
+    var culture = CultureInfo.GetCultureInfo("fr-FR");
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="home-simple">
+    <div class="home-simple-layout">
+        <div class="home-simple-main">
+            <header class="home-simple-header">
+                <h1>GestionDesArticles</h1>
+                <p>Catalogue simple, panier et commandes.</p>
+                <div class="home-simple-actions">
+                    <a asp-controller="Product" asp-action="Index" class="btn btn-primary">Voir les articles</a>
+                    <a asp-controller="Panier" asp-action="Index" class="btn btn-outline-secondary">Mon panier</a>
+                </div>
+            </header>
+
+            <section class="home-simple-stats" aria-label="Statistiques de la boutique">
+                <div><strong>@nbArticles</strong><span>Articles</span></div>
+                <div><strong>@nbCategories</strong><span>Catégories</span></div>
+                <div><strong>@enStock</strong><span>En stock</span></div>
+            </section>
+
+            <section class="home-simple-block">
+                <h2>Articles récents</h2>
+                @if (produits.Count == 0)
+                {
+                    <p class="home-simple-muted">Aucun article pour le moment.</p>
+                }
+                else
+                {
+                    <ul class="home-simple-list">
+                        @foreach (var item in produits)
+                        {
+                            <li>
+                                <a asp-controller="Product" asp-action="Details" asp-route-id="@item.ProductId">@item.Name</a>
+                                <span>@item.Price.ToString("N3", culture) TND</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        </div>
+
+        <aside class="home-simple-side" aria-label="Catégories">
+            <h2>Catégories</h2>
+            @if (categories.Count == 0)
+            {
+                <p class="home-simple-muted">Aucune catégorie.</p>
+            }
+            else
+            {
+                <nav>
+                    @foreach (var categorie in categories)
+                    {
+                        <a asp-controller="Product" asp-action="Index" asp-route-categoryId="@categorie.CategoryId">
+                            <span>@categorie.CategoryName</span>
+                            <small>@categorie.NbArticles</small>
+                        </a>
+                    }
+                </nav>
+            }
+            <a asp-controller="Category" asp-action="Index" class="home-simple-side-link">Tout voir →</a>
+        </aside>
+    </div>
 </div>

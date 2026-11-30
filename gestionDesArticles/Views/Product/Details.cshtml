@@ -1,34 +1,79 @@
-@model gestionDesArticles.Models.Product
+@model GestionDesArticles.Models.Product
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = Model.Name;
     var photoPath = "~/images/" + (Model.Image ?? "noimage.jpg");
+    var enStock = Model.QteStock > 0;
+    var prix = Model.Price.ToString("N3", CultureInfo.GetCultureInfo("fr-FR"));
 }
 
-<h1>Details</h1>
+@await Html.PartialAsync("_Breadcrumb", new List<BreadcrumbItem>
+{
+    new BreadcrumbItem("Accueil", "/"),
+    new BreadcrumbItem("Articles", "/Product/Index"),
+    new BreadcrumbItem(Model.Name)
+})
 
-<div>
-    <h4>Product</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Name)</dt>
-        <dd class="col-sm-10">@Html.DisplayFor(model => model.Name)</dd>
+<div class="detail-layout">
 
-        <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Price)</dt>
-        <dd class="col-sm-10">@Html.DisplayFor(model => model.Price)</dd>
+    <div class="card detail-media" id="detailMedia">
+        <img src="@photoPath" asp-append-version="true" alt="@Model.Name"
+             width="600" height="450" decoding="async" data-fade data-zoom />
+        <span class="product-cat">@(Model.Category?.CategoryName ?? "Sans catégorie")</span>
+        <button type="button" class="wishlist-btn" data-wishlist="@Model.ProductId" aria-label="Ajouter aux favoris" title="Favoris" style="top:.9rem;right:.9rem;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+        </button>
+        <div class="zoom-lens" id="zoomLens"></div>
+    </div>
 
-        <dt class="col-sm-2">@Html.DisplayNameFor(model => model.QteStock)</dt>
-        <dd class="col-sm-10">@Html.DisplayFor(model => model.QteStock)</dd>
+    <div class="detail-info">
+        <span class="eyebrow">@(Model.Category?.CategoryName ?? "Article")</span>
+        <h1>@Model.Name</h1>
 
-        <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Category)</dt>
-        <dd class="col-sm-10">@Model.Category?.CategoryName</dd>
+        <div class="detail-price">@prix <small>TND</small></div>
 
-        <dt class="col-sm-2">Image</dt>
-        <dd class="col-sm-10"><img src="@photoPath" asp-append-version="true" height="100" width="100" /></dd>
-    </dl>
-</div>
+        <p class="stock-badge @(enStock ? "in" : "out")">
+            @(enStock ? "En stock" : "Rupture de stock")
+        </p>
 
-<div>
-    <a asp-action="Edit" asp-route-id="@Model.ProductId">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+        <dl class="detail-specs">
+            <div>
+                <dt>Référence</dt>
+                <dd>#@Model.ProductId</dd>
+            </div>
+            <div>
+                <dt>Catégorie</dt>
+                <dd>@(Model.Category?.CategoryName ?? "—")</dd>
+            </div>
+            <div>
+                <dt>Quantité disponible</dt>
+                <dd>@Model.QteStock unité(s)</dd>
+            </div>
+        </dl>
+
+        <div class="detail-actions">
+            @if (enStock)
+            {
+                <a asp-controller="Panier" asp-action="AddProduct" asp-route-id="@Model.ProductId"
+                   class="btn btn-primary" data-add-to-cart="@Model.ProductId">Ajouter au panier</a>
+            }
+            else
+            {
+                <button type="button" class="btn btn-primary" disabled>Rupture de stock</button>
+            }
+            <a asp-action="Index" class="btn btn-outline-secondary">Retour au catalogue</a>
+        </div>
+
+        @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+        {
+            <div class="detail-admin">
+                <a asp-action="Edit" asp-route-id="@Model.ProductId">Modifier</a>
+                <span>·</span>
+                <a asp-action="Delete" asp-route-id="@Model.ProductId" class="danger">Supprimer</a>
+            </div>
+        }
+    </div>
+
 </div>

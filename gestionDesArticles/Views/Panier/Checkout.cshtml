@@ -1,11 +1,37 @@
-@model gestionDesArticles.ViewModels.OrderViewModel
+@model GestionDesArticles.ViewModels.OrderViewModel
+
 @{
-    ViewData["Title"] = "CheckOut";
+    ViewData["Title"] = "Commande";
+    var culture = CultureInfo.GetCultureInfo("fr-FR");
 }
-<h2>Passer la commande</h2>
+
+@await Html.PartialAsync("_Breadcrumb", new List<BreadcrumbItem>
+{
+    new BreadcrumbItem("Accueil", "/"),
+    new BreadcrumbItem("Mon panier", "/Panier/Index"),
+    new BreadcrumbItem("Commande")
+})
+
+<div class="checkout-stepper" aria-label="Étapes de commande">
+    <div class="checkout-step is-done"><span class="step-dot">✓</span><span class="step-label">Panier</span></div>
+    <div class="checkout-sep"></div>
+    <div class="checkout-step is-active"><span class="step-dot">2</span><span class="step-label">Livraison</span></div>
+    <div class="checkout-sep"></div>
+    <div class="checkout-step"><span class="step-dot">3</span><span class="step-label">Confirmation</span></div>
+</div>
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Commande</span>
+        <h1>Passer la commande</h1>
+        <p class="page-subtitle">Renseignez l'adresse de livraison et le mode de paiement.</p>
+    </div>
+</div>
 
 <form asp-action="Checkout" method="post">
     @Html.AntiForgeryToken()
+
+    <div asp-validation-summary="All" class="text-danger"></div>
 
     @if (TempData["ErrorMessage"] != null)
     {
@@ -21,21 +47,23 @@
     }
 
     <div class="form-group">
-        <label for="Address">Adresse de livraison :</label>
+        <label for="Address">Adresse de livraison</label>
         <input type="text" class="form-control" id="Address" name="Address" value="@Model.Address" required />
     </div>
 
     <div class="form-group">
-        <label for="PaymentMethod">Méthode de paiement :</label>
-        <select class="form-control" id="PaymentMethod" name="PaymentMethod">
-            <option value="CreditCard">Carte de crédit</option>
-            <option value="Paypal">PayPal</option>
+        <label for="PaymentMethod">Méthode de paiement</label>
+        <select class="form-control" id="PaymentMethod" name="PaymentMethod" asp-for="PaymentMethod">
+            <option value="CreditCard" selected="@(Model.PaymentMethod == "CreditCard")">Carte de crédit</option>
+            <option value="Paypal" selected="@(Model.PaymentMethod == "Paypal")">PayPal</option>
         </select>
     </div>
 
     <div class="form-group">
-        <label>Montant total :</label>
-        <p class="form-control-plaintext">@Model.TotalAmount</p>
+        <label>Montant total</label>
+        <p class="detail-price mb-0">
+            @Convert.ToDecimal(Model.TotalAmount).ToString("N3", culture) <small>TND</small>
+        </p>
         <input type="hidden" name="TotalAmount" value="@Model.TotalAmount" />
     </div>
 
@@ -50,25 +78,36 @@
     <button type="submit" class="btn btn-primary">Passer la commande</button>
 </form>
 
-<h3>Votre panier</h3>
-<table class="table">
-    <thead>
-        <tr>
-            <th>Nom du produit</th>
-            <th>Quantité</th>
-            <th>Prix Unitaire</th>
-            <th>Total Ligne</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model.CartItems)
-        {
-            <tr>
-                <td>@item.ProductName</td>
-                <td>@item.Quantity</td>
-                <td>@item.Price</td>
-                <td>@(item.Price * item.Quantity)</td>
-            </tr>
-        }
-    </tbody>
-</table>
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}
+
+<h2 class="h5 mt-4 mb-3">Récapitulatif</h2>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Nom du produit</th>
+                    <th>Quantité</th>
+                    <th>Prix unitaire</th>
+                    <th class="text-end">Total ligne</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.CartItems)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.ProductName</td>
+                        <td>@item.Quantity</td>
+                        <td>@Convert.ToDecimal(item.Price).ToString("N3", culture)</td>
+                        <td class="text-end fw-semibold">
+                            @Convert.ToDecimal(item.Price * item.Quantity).ToString("N3", culture)
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

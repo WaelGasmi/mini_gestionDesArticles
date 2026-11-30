@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace gestionDesArticles.Models
+namespace GestionDesArticles.Models
 {
     public class Category
     {

@@ -1,6 +1,37 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Confidentialité";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+@await Html.PartialAsync("_Breadcrumb", new List<BreadcrumbItem>
+{
+    new BreadcrumbItem("Accueil", "/"),
+    new BreadcrumbItem("Confidentialité")
+})
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Informations</span>
+        <h1>Politique de confidentialité</h1>
+        <p class="page-subtitle">Comment nous utilisons vos données sur GestionDesArticles.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body prose">
+        <h2>Données collectées</h2>
+        <p>Lorsque vous créez un compte ou passez une commande, nous collectons les informations nécessaires
+           au traitement : adresse e-mail, nom d’utilisateur, adresse de livraison et contenu du panier.</p>
+
+        <h2>Utilisation</h2>
+        <p>Ces données servent uniquement à gérer votre compte, vos commandes et à améliorer votre expérience
+           sur la boutique. Elles ne sont ni vendues ni partagées à des fins publicitaires.</p>
+
+        <h2>Panier et session</h2>
+        <p>Votre panier est conservé dans votre session de navigation. Il est vidé après validation de la commande
+           ou expiration de la session.</p>
+
+        <h2>Vos droits</h2>
+        <p>Vous pouvez demander la consultation ou la suppression de vos données en contactant l’administrateur
+           de la boutique.</p>
+    </div>
+</div>

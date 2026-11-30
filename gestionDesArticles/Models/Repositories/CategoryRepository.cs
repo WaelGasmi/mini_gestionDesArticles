@@ -1,4 +1,4 @@
-﻿namespace gestionDesArticles.Models.Repositories
+﻿namespace GestionDesArticles.Models.Repositories
 {
     public class CategoryRepository : ICategorieRepository
     {

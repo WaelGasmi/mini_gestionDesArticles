@@ -1,0 +1,76 @@
+@*
+    Le chatbot, affiché sur toutes les pages (inclus dans _Layout.cshtml).
+*@
+<div class="chat-widget">
+
+    <!-- Le bouton qui ouvre et ferme le chat -->
+    <button type="button" class="chat-launcher" id="chatLauncher"
+            aria-controls="chatPanel" aria-expanded="false" aria-label="Ouvrir l'assistant">
+        <svg class="chat-icon-open" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 5.94 2 10.8c0 2.76 1.45 5.22 3.72 6.86L5 21.5l4.1-2.02c.93.18 1.9.28 2.9.28 5.52 0 10-3.94 10-8.8S17.52 2 12 2z" />
+        </svg>
+        <svg class="chat-icon-close" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6.4 5L5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6L17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z" />
+        </svg>
+    </button>
+
+    <!-- La fenêtre du chat -->
+    <section class="chat-panel" id="chatPanel" role="dialog" aria-modal="true"
+             aria-labelledby="chatTitle" tabindex="-1">
+
+        <header class="chat-header">
+            <div class="chat-identity">
+                <span class="chat-avatar" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2z" />
+                    </svg>
+                </span>
+                <div>
+                    <strong id="chatTitle">Assistant</strong>
+                    <small><span class="chat-status"></span> En ligne</small>
+                </div>
+            </div>
+            <div class="chat-header-actions">
+                <button type="button" class="chat-clear" id="chatClear"
+                        aria-label="Effacer la conversation" title="Effacer la conversation">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 6h18" />
+                        <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                    </svg>
+                </button>
+                <button type="button" class="chat-close" id="chatClose" aria-label="Fermer le chat">&times;</button>
+            </div>
+        </header>
+
+        <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+
+        <!-- Suggestions : elles interrogent directement la base de données -->
+        <div class="chat-quick" id="chatQuick">
+            <button type="button" class="chat-chip" data-question="Quels articles avez-vous en catalogue ?">
+                Le catalogue
+            </button>
+            <button type="button" class="chat-chip" data-question="Quelles sont vos catégories ?">
+                Les catégories
+            </button>
+            <button type="button" class="chat-chip" data-question="Y a-t-il des articles en rupture de stock ?">
+                Le stock
+            </button>
+            <button type="button" class="chat-chip" data-question="Qu'y a-t-il dans mon panier ?">
+                Mon panier
+            </button>
+        </div>
+
+        <form class="chat-form" id="chatForm" autocomplete="off">
+            <input type="text" id="chatInput" class="form-control" placeholder="Écrivez votre message..."
+                   aria-label="Votre message" />
+            <button type="submit" class="chat-send" id="chatSend" aria-label="Envoyer le message">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3.4 20.4l17.4-7.5c.8-.4.8-1.4 0-1.8L3.4 3.6c-.6-.3-1.3.2-1.3.9v5.1c0 .5.3.9.8 1l11.4 1.4L2.9 13.4c-.5.1-.8.5-.8 1v5.1c0 .7.7 1.2 1.3.9z" />
+                </svg>
+            </button>
+        </form>
+
+    </section>
+</div>

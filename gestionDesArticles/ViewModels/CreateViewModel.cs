@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using gestionDesArticles.Models;
+using GestionDesArticles.Models;
 
-namespace gestionDesArticles.ViewModels
+namespace GestionDesArticles.ViewModels
 {
     public class CreateViewModel
     {
@@ -9,6 +9,7 @@ namespace gestionDesArticles.ViewModels
 
         [Required]
         [StringLength(50, MinimumLength = 5)]
+        [Display(Name = "Nom :")]
         public string Name { get; set; }
 
         [Required]

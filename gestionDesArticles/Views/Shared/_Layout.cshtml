@@ -1,145 +1,218 @@
 ﻿@using Microsoft.AspNetCore.Identity
+@using GestionDesArticles.Models.Help
+@using GestionDesArticles.Models.Repositories
 @inject SignInManager<IdentityUser> SignInManager
+@inject ICategorieRepository CategoriesRepo
+@inject ICartService Cart
+@{
+    string ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    bool accueilActif = ctrl == "Home" && act == "Index";
+    bool articlesActif = ctrl == "Product" || ctrl == "Category";
+    bool panierActif = ctrl == "Panier";
+    bool commandesActif = ctrl == "Order";
+    bool privacyActif = ctrl == "Home" && act == "Privacy";
+
+    var categories = CategoriesRepo.GetAll();
+    object? categoriesVue = ViewData["Categories"];
+    var menuCategories = categoriesVue as IEnumerable<Category> ?? categories;
+
+    int panierCount = Cart.GetCount();
+
+    string nomUtilisateur = User.Identity?.Name ?? "";
+    string initiales = string.IsNullOrWhiteSpace(nomUtilisateur)
+        ? "?"
+        : nomUtilisateur.Trim()[0].ToString().ToUpperInvariant();
+
+    bool peutGerer = User.IsInRole("Admin") || User.IsInRole("Manager");
+    bool hideCategoryBar = ViewData["HideCategoryBar"] is true;
+}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - gestionDesArticles</title>
-    <script type="importmap"></script>
+    <meta name="description" content="GestionDesArticles — boutique en ligne : catalogue, panier et commandes simples et rapides." />
+    <meta property="og:title" content="@ViewData["Title"] — GestionDesArticles" />
+    <meta property="og:description" content="Boutique en ligne GestionDesArticles." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" />
+    <title>@ViewData["Title"] - GestionDesArticles</title>
+
+    <script>
+        (function () {
+            try {
+                var choisi = localStorage.getItem("gda-theme");
+                if (!choisi) {
+                    choisi = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+                }
+                if (choisi === "dark") document.documentElement.setAttribute("data-theme", "dark");
+            } catch (e) { }
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/gestionDesArticles.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/GestionDesArticles.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <button class="btn btn-outline-primary me-2" type="button">
-                    <img src="~/images/categorie.png" alt="Ouvrir la liste des catégories" id="toggleMenu" style="width:24px;height:24px;" />
+
+    <a class="skip-link" href="#mainContent">Aller au contenu</a>
+
+    <!-- ===================== En-tête moderne ===================== -->
+    <header class="site-header" id="siteHeader">
+        <div class="container-xxl header-main">
+            <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark" aria-hidden="true">G</span>
+                <span class="brand-name">Gestion<span>DesArticles</span></span>
+            </a>
+
+            <form class="header-search" asp-controller="Product" asp-action="Search" role="search">
+                <span class="header-search-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+                </span>
+                <input type="search" name="val" id="navSearchInput" placeholder="Rechercher un article, une catégorie…" aria-label="Rechercher un article" autocomplete="off" />
+                <button type="submit" aria-label="Rechercher">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
                 </button>
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">gestionDesArticles</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle text-dark" href="#" role="button"
-                               data-bs-toggle="dropdown" aria-expanded="false">
-                                Liste d'articles
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li>
-                                    <a class="dropdown-item" asp-controller="Product" asp-action="Index">Tous les articles</a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" asp-controller="Product" asp-action="Create">Nouvel Article</a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" asp-controller="Category" asp-action="Index">Catégories</a>
-                                </li>
-                            </ul>
-                 
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Panier" asp-action="Index">Mon Panier</a>
-                        </li>
-                        @if (SignInManager.IsSignedIn(User) && User.IsInRole("Admin"))
+                <div class="search-suggestions" id="searchSuggestions" role="listbox" aria-label="Suggestions de recherche" hidden></div>
+            </form>
+
+            <div class="header-actions">
+                <a class="header-action" id="wishlistNav" asp-controller="Product" asp-action="Index" aria-label="Mes favoris" title="Mes favoris">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    <span class="header-badge" id="wishlistCount" hidden>0</span>
+                </a>
+
+                <div class="dropdown">
+                    <button class="header-action" id="cartDropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Mon panier, @panierCount article(s)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h15l-1.6 9.5H8.2L6 7z"/><path d="M6 7 5 4H2"/><circle cx="9.5" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/></svg>
+                        @if (panierCount > 0)
                         {
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#"
-                                   role="button" aria-haspopup="true" aria-expanded="false">Administration</a>
-                                <div class="dropdown-menu">
-                                    <a class="dropdown-item" asp-area="" asp-controller="Admin"
-                                       asp-action="CreateRole">Create Role</a>
-                                    <div class="dropdown-divider"></div>
-                                    <a class="dropdown-item" asp-area="" asp-controller="Admin"
-                                       asp-action="ListRoles">List Roles</a>
-                                </div>
-                            </li>
+                            <span class="header-badge" id="navCartCount">@panierCount</span>
                         }
-                    </ul>
-                    <form class="d-flex" asp-controller="Product" asp-action="Search">
-                        <input class="form-control me-sm-2" type="search" placeholder="Search" name="val">
-                        <button class="btn btn-outline-secondary my-2 my-sm-0" type="submit">Search</button>
-                    </form>
-
+                        else
+                        {
+                            <span class="header-badge" id="navCartCount" hidden>0</span>
+                        }
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end mini-cart" aria-labelledby="cartDropdown">
+                        @await Html.PartialAsync("_MiniCart")
+                    </div>
                 </div>
-                <div class="collapse navbar-collapse" id="collapsibleNavbar">
-<ul class="navbar-nav ml-auto">
-@*If the user is signed-in display Logout link*@
 
-@if(SignInManager.IsSignedIn(User))
-{
-<li class="nav-item">
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Changer de thème" aria-pressed="false" title="Thème clair / sombre">
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                </button>
 
-<form method="post" asp-controller="account" asp-action="logout">
-<button type="submit" style="width:auto"
-class="nav-link btn btn-link py-0">
-
-Logout @User.Identity.Name
-</button>
-</form>
-</li>
-}
-else
-{
-<li class="nav-item">
-
-<a class="nav-link" asp-controller="Account" asp-action="Register">
-
-Register
-</a>
-</li>
-<li class="nav-item">
-
-<a class="nav-link" asp-controller="Account" asp-action="Login">
-
-Login
-</a>
-</li>
-}
-</ul>
-</div>
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <div class="dropdown">
+                        <button class="header-user" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="@nomUtilisateur">
+                            <span class="nav-avatar" aria-hidden="true">@initiales</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><span class="dropdown-header">@nomUtilisateur</span></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li><a class="dropdown-item @(commandesActif ? "active" : "")" asp-controller="Order" asp-action="Index">Mes commandes</a></li>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="Dashboard">Administration</a></li>
+                            }
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form method="post" asp-controller="account" asp-action="logout">
+                                    <button type="submit" class="dropdown-item dropdown-item-logout">Se déconnecter</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a class="header-link" asp-controller="Account" asp-action="Login">Connexion</a>
+                    <a class="header-cta" asp-controller="Account" asp-action="Register">S'inscrire</a>
+                }
             </div>
-        </nav>
+        </div>
+
+        <!-- Barre de catégories horizontale -->
+        @if (!hideCategoryBar)
+        {
+            <div class="category-bar">
+                <div class="container-xxl category-bar-inner">
+                    <a class="cat-pill @(articlesActif ? "is-active" : "")" asp-controller="Product" asp-action="Index">Tous les articles</a>
+                    @foreach (var categorie in categories.Take(12))
+                    {
+                        <a class="cat-pill" asp-controller="Product" asp-action="Index" asp-route-categoryId="@categorie.CategoryId">@categorie.CategoryName</a>
+                    }
+                    <a class="cat-pill cat-pill-more" asp-controller="Category" asp-action="Index">Plus…</a>
+                    @if (peutGerer)
+                    {
+                        <a class="cat-pill cat-pill-admin" asp-controller="Product" asp-action="Create">+ Nouvel article</a>
+                    }
+                </div>
+            </div>
+        }
     </header>
-    <div class="container-fluid">
-        <div class="row">
-            <!-- Menu latéral pour les catégories -->
-            <div class="col-md-2" id="sidebar" style="display: none;">
-                <p> </p>
-                <ul class="list-group">
-                    @await Html.PartialAsync("_CategoriesMenu", ViewData["Categories"])
-                </ul>
-            </div>
 
-            <!-- Contenu principal -->
-            <div class="col-md-9" id="mainContent">
-                <main role="main" class="pb-3">
-                    @RenderBody()
-                </main>
+    <!-- ===================== Contenu ===================== -->
+    <div class="container-xxl site-shell" id="mainContent">
+        <main role="main" class="page-body">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- Confirmation avant une action sensible -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <h5 class="modal-title mb-2" id="confirmTitle">Confirmer la suppression</h5>
+                    <p id="confirmMessage" class="text-muted mb-0"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-danger" id="confirmOk">Supprimer</button>
+                </div>
             </div>
         </div>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - gestionDesArticles - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <!-- Aperçu rapide -->
+    <div class="modal fade quick-view-modal" id="quickViewModal" tabindex="-1" aria-labelledby="quickViewTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title" id="quickViewTitle">Aperçu rapide</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body quick-view-body" id="quickViewBody">
+                    <div class="d-flex justify-content-center py-5">
+                        <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Chargement…</span></div>
+                    </div>
+                </div>
+            </div>
         </div>
-    </footer>
+    </div>
+
+    @Html.AntiForgeryToken()
+
+    <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
+    @await Html.PartialAsync("_Chatbot")
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-    <script src="~/js/CustomScript.js"></script>
+    <script src="~/js/search.js" asp-append-version="true"></script>
+    <script src="~/js/cart.js" asp-append-version="true"></script>
+    <script src="~/js/ChatScript.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

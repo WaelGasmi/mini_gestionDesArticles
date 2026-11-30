@@ -1,15 +1,26 @@
-@model gestionDesArticles.ViewModels.CreateViewModel
+@model GestionDesArticles.ViewModels.CreateViewModel
 
 @{
-    ViewData["Title"] = "Nouvel Article";
+    ViewData["Title"] = "Nouvel article";
 }
 
-<h1>Create</h1>
+@await Html.PartialAsync("_Breadcrumb", new List<BreadcrumbItem>
+{
+    new BreadcrumbItem("Accueil", "/"),
+    new BreadcrumbItem("Articles", "/Product/Index"),
+    new BreadcrumbItem("Nouvel article")
+})
 
-<h4>Product</h4>
-<hr />
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Catalogue</span>
+        <h1>Nouvel article</h1>
+        <p class="page-subtitle">Ajoutez un article à la boutique.</p>
+    </div>
+</div>
+
 <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-7 col-lg-6">
         <form asp-action="Create" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
@@ -43,15 +54,12 @@
                 <span asp-validation-for="ImagePath" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+            <div class="form-group mb-0">
+                <input type="submit" value="Créer l'article" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
             </div>
         </form>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
 </div>
 
 @section Scripts {

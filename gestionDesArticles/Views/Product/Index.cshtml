@@ -1,41 +1,248 @@
-@model IEnumerable<gestionDesArticles.Models.Product>
+@model IEnumerable<GestionDesArticles.Models.Product>
 
 @{
     ViewData["Title"] = "Liste des produits";
+    var produits = Model.ToList();
+
+    // Ces valeurs ne sont pas toujours définies (par exemple après une recherche)
+    int totalPages = ViewBag.TotalPages as int? ?? 1;
+    int pageActuelle = ViewBag.CurrentPage as int? ?? 1;
+    int? categorieId = ViewBag.CategoryId as int?;
+    string? tri = ViewBag.Sort as string;
+    bool enStockUniquement = ViewBag.InStockOnly as bool? ?? false;
+    bool estRecherche = ViewBag.IsSearch as bool? ?? false;
+    string? terme = ViewBag.SearchTerm as string;
+
+    var culture = CultureInfo.GetCultureInfo("fr-FR");
 }
 
-<h1>Liste des produits</h1>
-
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<div class="row">
-@foreach (var item in Model)
+@await Html.PartialAsync("_Breadcrumb", new List<BreadcrumbItem>
 {
-    var photoPath = "~/images/" + (item.Image ?? "noimage.jpg");
-    <div class="col-md-3 mb-3">
-        <div class="card h-100">
-            <img src="@photoPath" asp-append-version="true" class="card-img-top" style="height:150px;object-fit:cover;" />
-            <div class="card-body">
-                <h5 class="card-title">@item.Name</h5>
-                <p class="card-text">Prix: @item.Price</p>
-                <p class="card-text">Quantité: @item.QteStock</p>
-                <p class="card-text">Catégorie: @item.Category?.CategoryName</p>
-                <a asp-action="Details" asp-route-id="@item.ProductId" class="btn btn-outline-secondary">Détails</a>
-                <a asp-controller="Panier" asp-action="AddProduct" class="btn btn-outline-secondary" asp-route-id="@item.ProductId">Ajouter Au Panier</a>
-            </div>
+    new BreadcrumbItem("Accueil", "/"),
+    new BreadcrumbItem("Articles")
+})
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Catalogue</span>
+        <h1>Nos articles</h1>
+        <p class="page-subtitle">
+            @if (estRecherche)
+            {
+                @:Résultat(s) pour « @terme » — @produits.Count article(s)
+            }
+            else
+            {
+                @:@produits.Count article(s) disponible(s)
+            }
+        </p>
+    </div>
+
+    <div class="page-header-actions">
+        @if (estRecherche)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Effacer la recherche</a>
+        }
+
+        @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+        {
+            <a asp-action="Create" class="btn btn-primary">+ Nouvel article</a>
+        }
+    </div>
+</div>
+
+@if (!estRecherche)
+{
+    <form class="catalog-toolbar" method="get" asp-controller="Product" asp-action="Index">
+        <input type="hidden" name="categoryId" value="@categorieId" />
+
+        <label class="form-label mb-0" for="sort">Trier</label>
+        <select id="sort" name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="" selected="@(string.IsNullOrEmpty(tri))">Nom (A-Z)</option>
+            <option value="name_desc" selected="@(tri == "name_desc")">Nom (Z-A)</option>
+            <option value="price_asc" selected="@(tri == "price_asc")">Prix croissant</option>
+            <option value="price_desc" selected="@(tri == "price_desc")">Prix décroissant</option>
+        </select>
+
+        <div class="form-check form-check-inline mb-0">
+            <input class="form-check-input" type="checkbox" id="inStockOnly" name="inStockOnly"
+                   value="true" @(enStockUniquement ? "checked" : "") onchange="this.form.submit()" />
+            <label class="form-check-label" for="inStockOnly">En stock uniquement</label>
         </div>
+    </form>
+}
+
+@if (produits.Count == 0)
+{
+    <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.2-3.2" />
+            </svg>
+        </div>
+        <h3>@(estRecherche ? "Aucun article ne correspond à votre recherche" : "Aucun article pour le moment")</h3>
+        <p class="text-muted">
+            @(estRecherche
+                ? "Essayez un autre mot-clé ou parcourez le catalogue complet."
+                : "Ajoutez votre premier article au catalogue.")
+        </p>
+        @if (estRecherche)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary mt-2">Voir tout le catalogue</a>
+        }
+        else if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+        {
+            <a asp-action="Create" class="btn btn-primary mt-2">Créer un article</a>
+        }
     </div>
 }
-</div>
+else
+{
+    <div class="row g-4 product-grid">
+        @foreach (var item in produits)
+        {
+            var photoPath = "~/images/" + (item.Image ?? "noimage.jpg");
+            var categorie = item.Category?.CategoryName ?? "Sans catégorie";
+            var enStock = item.QteStock > 0;
 
-<!-- Pagination -->
-<div class="pagination">
-    @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                <article class="card product-card h-100">
+
+                    <div class="product-media">
+                        <a asp-action="Details" asp-route-id="@item.ProductId" class="product-thumb">
+                            <img src="@photoPath" asp-append-version="true" alt="@item.Name"
+                                 width="400" height="400" loading="lazy" decoding="async" data-fade />
+                            <span class="product-cat">@categorie</span>
+                            <span class="product-flag @(enStock ? "" : "is-out")">
+                                @(enStock ? "En stock" : "Rupture")
+                            </span>
+                        </a>
+
+                        <button type="button" class="wishlist-btn" data-wishlist="@item.ProductId" aria-label="Ajouter aux favoris" title="Favoris">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                            </svg>
+                        </button>
+
+                        @if (enStock)
+                        {
+                            <a asp-controller="Panier" asp-action="AddProduct" asp-route-id="@item.ProductId"
+                               class="product-quick" title="Ajouter au panier"
+                               data-add-to-cart="@item.ProductId"
+                               aria-label="Ajouter @item.Name au panier">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M6 6h15l-1.6 9.5H8.2L6 6z" />
+                                    <path d="M6 6 5 3H2" />
+                                    <path d="M12.5 9.5v5M10 12h5" />
+                                    <circle cx="9.5" cy="20" r="1.4" />
+                                    <circle cx="17.5" cy="20" r="1.4" />
+                                </svg>
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="product-quick is-disabled" title="Rupture de stock"
+                                  aria-disabled="true" aria-label="@item.Name est en rupture de stock">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M6 6h15l-1.6 9.5H8.2L6 6z" />
+                                    <path d="M6 6 5 3H2" />
+                                    <path d="M12.5 9.5v5M10 12h5" />
+                                    <circle cx="9.5" cy="20" r="1.4" />
+                                    <circle cx="17.5" cy="20" r="1.4" />
+                                </svg>
+                            </span>
+                        }
+                    </div>
+
+                    <div class="card-body product-body">
+                        <span class="product-eyebrow">@categorie</span>
+
+                        <h5 class="product-name">
+                            <a asp-action="Details" asp-route-id="@item.ProductId">@item.Name</a>
+                        </h5>
+
+                        <div class="product-price">
+                            @item.Price.ToString("N3", culture)<small>TND</small>
+                        </div>
+
+                        <p class="product-stock @(enStock ? "" : "is-out")">
+                            @(enStock ? "Disponible" : "Épuisé") · <b>@item.QteStock</b> en stock
+                        </p>
+
+                        <div class="product-foot">
+                            @if (enStock)
+                            {
+                                <a asp-controller="Panier" asp-action="AddProduct" asp-route-id="@item.ProductId"
+                                   class="btn btn-primary btn-add" data-add-to-cart="@item.ProductId">
+                                    Ajouter au panier
+                                </a>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-primary btn-add" disabled>Rupture</button>
+                            }
+
+                            <a asp-action="Details" asp-route-id="@item.ProductId"
+                               class="btn-view" title="Voir la fiche" aria-label="Voir la fiche de @item.Name">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M5 12h13" />
+                                    <path d="m12 5 7 7-7 7" />
+                                </svg>
+                            </a>
+
+                            <button type="button" class="btn-view" title="Aperçu rapide" aria-label="Aperçu rapide de @item.Name"
+                                    data-quick-view="@item.ProductId">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                </article>
+            </div>
+        }
+    </div>
+
+    @if (totalPages > 1 && !estRecherche)
     {
-        <a asp-action="Index" asp-route-categoryId="@ViewBag.CategoryId"
-           asp-route-page="@i" class="btn btn-secondary m-1">
-            @i
-        </a>
+        <nav class="pagination-wrap" aria-label="Pagination des articles">
+            @if (pageActuelle > 1)
+            {
+                <a class="btn btn-outline-secondary" asp-action="Index"
+                   asp-route-categoryId="@categorieId" asp-route-sort="@tri"
+                   asp-route-inStockOnly="@enStockUniquement" asp-route-page="@(pageActuelle - 1)"
+                   aria-label="Page précédente">‹</a>
+            }
+
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                if (i == pageActuelle)
+                {
+                    <span class="btn btn-secondary is-active" aria-current="page" aria-label="Page @i">@i</span>
+                }
+                else
+                {
+                    <a class="btn btn-outline-secondary" asp-action="Index"
+                       asp-route-categoryId="@categorieId" asp-route-sort="@tri"
+                       asp-route-inStockOnly="@enStockUniquement" asp-route-page="@i">@i</a>
+                }
+            }
+
+            @if (pageActuelle < totalPages)
+            {
+                <a class="btn btn-outline-secondary" asp-action="Index"
+                   asp-route-categoryId="@categorieId" asp-route-sort="@tri"
+                   asp-route-inStockOnly="@enStockUniquement" asp-route-page="@(pageActuelle + 1)"
+                   aria-label="Page suivante">›</a>
+            }
+        </nav>
     }
-</div>
+}

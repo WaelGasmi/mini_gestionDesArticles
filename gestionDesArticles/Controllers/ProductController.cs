@@ -1,11 +1,11 @@
-﻿using gestionDesArticles.Models;
-using gestionDesArticles.Models.Repositories;
-using gestionDesArticles.ViewModels;
+﻿using GestionDesArticles.Models;
+using GestionDesArticles.Models.Repositories;
+using GestionDesArticles.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
-namespace gestionDesArticles.Controllers
+namespace GestionDesArticles.Controllers
 {
     [Authorize(Roles = "Admin,Manager")]
     public class ProductController : Controller
@@ -26,7 +26,7 @@ namespace gestionDesArticles.Controllers
 
         // GET: Product
         [AllowAnonymous]
-        public IActionResult Index(int? categoryId, int page = 1)
+        public IActionResult Index(int? categoryId, int page = 1, string? sort = null, bool inStockOnly = false)
         {
             int pageSize = 4; // Nombre de produits par page
 
@@ -43,6 +43,20 @@ namespace gestionDesArticles.Controllers
                 productsQuery = productsQuery.Where(p => p.CategoryId == categoryId);
             }
 
+            if (inStockOnly)
+            {
+                productsQuery = productsQuery.Where(p => p.QteStock > 0);
+            }
+
+            // Tri
+            productsQuery = sort switch
+            {
+                "name_desc" => productsQuery.OrderByDescending(p => p.Name),
+                "price_asc" => productsQuery.OrderBy(p => p.Price),
+                "price_desc" => productsQuery.OrderByDescending(p => p.Price),
+                _ => productsQuery.OrderBy(p => p.Name)
+            };
+
             // Pagination
             var totalProducts = productsQuery.Count();
             var products = productsQuery.Skip((page - 1) * pageSize).Take(pageSize).ToList();
@@ -50,6 +64,10 @@ namespace gestionDesArticles.Controllers
             ViewBag.TotalPages = (int)Math.Ceiling((double)totalProducts / pageSize);
             ViewBag.CurrentPage = page;
             ViewBag.CategoryId = categoryId; // Passer categoryId à la vue
+            ViewBag.Sort = sort;
+            ViewBag.InStockOnly = inStockOnly;
+            ViewBag.IsSearch = false;
+            ViewBag.SearchTerm = null;
 
             return View(products);
         }
@@ -59,7 +77,41 @@ namespace gestionDesArticles.Controllers
         public IActionResult Search(string val)
         {
             ViewData["Categories"] = Categories.GetAll();
+            ViewBag.TotalPages = 1;
+            ViewBag.CurrentPage = 1;
+            ViewBag.CategoryId = null;
+            ViewBag.Sort = null;
+            ViewBag.InStockOnly = false;
+            ViewBag.IsSearch = true;
+            ViewBag.SearchTerm = val;
+
             return View("Index", Products.FindByName(val));
+        }
+
+        // GET: Product/Autocomplete?term=xxx — suggestions de la barre de recherche
+        [AllowAnonymous]
+        public IActionResult Autocomplete(string? term)
+        {
+            if (string.IsNullOrWhiteSpace(term) || term.Length < 2)
+            {
+                return Json(new List<object>());
+            }
+
+            var résultats = Products.GetAll()
+                .Where(p => p.Name.Contains(term, StringComparison.OrdinalIgnoreCase))
+                .Take(6)
+                .Select(p => new
+                {
+                    id = p.ProductId,
+                    name = p.Name,
+                    price = p.Price,
+                    image = p.Image,
+                    stock = p.QteStock,
+                    category = p.Category != null ? p.Category.CategoryName : null
+                })
+                .ToList();
+
+            return Json(résultats);
         }
 
         // GET: Product/Details/5
@@ -72,6 +124,15 @@ namespace gestionDesArticles.Controllers
             return product == null
                 ? NotFound()
                 : View(product);
+        }
+
+        // GET: Product/QuickView/5 — contenu pour l'aperçu rapide
+        [AllowAnonymous]
+        public IActionResult QuickView(int id)
+        {
+            var product = Products.GetById(id);
+            if (product == null) return NotFound();
+            return View(product);
         }
 
         // GET: Product/Create

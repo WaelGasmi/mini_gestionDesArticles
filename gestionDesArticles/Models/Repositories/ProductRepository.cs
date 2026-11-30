@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 
-namespace gestionDesArticles.Models.Repositories
+namespace GestionDesArticles.Models.Repositories
 {
     public class ProductRepository : IProductRepository
     {

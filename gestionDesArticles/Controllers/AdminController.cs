@@ -1,21 +1,48 @@
-﻿using gestionDesArticles.ViewModels;
+﻿using GestionDesArticles.Models.Repositories;
+using GestionDesArticles.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
-namespace gestionDesArticles.Controllers
+namespace GestionDesArticles.Controllers
 {
     [Authorize(Roles = "Admin")]
     public class AdminController : Controller
     {
         private readonly RoleManager<IdentityRole> roleManager;
         private readonly UserManager<IdentityUser> userManager;
+        private readonly IProductRepository productRepository;
+        private readonly ICategorieRepository categoryRepository;
+        private readonly IOrderRepository orderRepository;
 
         public AdminController(RoleManager<IdentityRole> roleManager,
-                               UserManager<IdentityUser> userManager)
+                               UserManager<IdentityUser> userManager,
+                               IProductRepository productRepository,
+                               ICategorieRepository categoryRepository,
+                               IOrderRepository orderRepository)
         {
             this.roleManager = roleManager;
             this.userManager = userManager;
+            this.productRepository = productRepository;
+            this.categoryRepository = categoryRepository;
+            this.orderRepository = orderRepository;
+        }
+
+        // GET: Admin/Dashboard
+        [HttpGet]
+        public IActionResult Dashboard()
+        {
+            var commandes = orderRepository.GetAll();
+
+            ViewBag.NbUsers = userManager.Users.Count();
+            ViewBag.NbRoles = roleManager.Roles.Count();
+            ViewBag.NbProducts = productRepository.GetAll().Count;
+            ViewBag.NbCategories = categoryRepository.GetAll().Count;
+            ViewBag.NbOrders = commandes.Count;
+            ViewBag.Revenue = commandes.Sum(o => o.TotalAmount);
+
+            var recentes = commandes.Take(5).ToList();
+            return View(recentes);
         }
 
         // GET: Admin/CreateRole

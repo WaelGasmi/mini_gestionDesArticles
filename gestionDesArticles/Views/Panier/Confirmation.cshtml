@@ -1,28 +1,65 @@
-@model gestionDesArticles.Models.Order
+@model GestionDesArticles.Models.Order
 
-<h1>Votre commande a été validée avec succès !</h1>
-<p>Merci pour votre achat, @Model.CustomerName ! Votre commande a bien été enregistrée.</p>
+@{
+    ViewData["Title"] = "Commande confirmée";
+    var culture = CultureInfo.GetCultureInfo("fr-FR");
+}
 
-<div class="order-details">
-    <h2>Récapitulatif de votre commande</h2>
+@await Html.PartialAsync("_Breadcrumb", new List<BreadcrumbItem>
+{
+    new BreadcrumbItem("Accueil", "/"),
+    new BreadcrumbItem("Commande confirmée")
+})
 
-    <div class="detail-row">
-        <span class="detail-label">Numéro de commande :</span>
-        <span class="detail-value">@Model.Id</span>
+<div class="checkout-stepper" aria-label="Étapes de commande">
+    <div class="checkout-step is-done"><span class="step-dot">✓</span><span class="step-label">Panier</span></div>
+    <div class="checkout-sep"></div>
+    <div class="checkout-step is-done"><span class="step-dot">✓</span><span class="step-label">Livraison</span></div>
+    <div class="checkout-sep"></div>
+    <div class="checkout-step is-active"><span class="step-dot">3</span><span class="step-label">Confirmation</span></div>
+</div>
+
+<div class="card">
+    <div class="card-body text-center py-5">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success d-inline-block" role="status">@TempData["SuccessMessage"]</div>
+        }
+
+        <div class="empty-icon success" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6L9 17l-5-5" />
+            </svg>
+        </div>
+
+        <h1>Merci pour votre achat, @Model.CustomerName !</h1>
+        <p class="text-muted mb-0">Votre commande a bien été enregistrée.</p>
     </div>
 
-    <div class="detail-row">
-        <span class="detail-label">Date :</span>
-        <span class="detail-value">@Model.OrderDate.ToString("dd/MM/yyyy à HH:mm")</span>
+    <div class="card-body border-top">
+        <dl class="detail-specs mb-0">
+            <div>
+                <dt>Numéro de commande</dt>
+                <dd>#@Model.Id</dd>
+            </div>
+            <div>
+                <dt>Date</dt>
+                <dd>@Model.OrderDate.ToString("dd/MM/yyyy à HH:mm")</dd>
+            </div>
+            <div>
+                <dt>Montant total</dt>
+                <dd>@Convert.ToDecimal(Model.TotalAmount).ToString("N3", culture) <small class="cur">TND</small></dd>
+            </div>
+            <div>
+                <dt>Adresse de livraison</dt>
+                <dd>@Model.Address</dd>
+            </div>
+        </dl>
     </div>
 
-    <div class="detail-row">
-        <span class="detail-label">Montant total :</span>
-        <span class="detail-value">@Model.TotalAmount</span>
-    </div>
-
-    <div class="detail-row">
-        <span class="detail-label">Adresse de livraison :</span>
-        <span class="detail-value"> @Model.Address.</span>
+    <div class="card-body border-top d-flex flex-wrap gap-2">
+        <a asp-controller="Product" asp-action="Index" class="btn btn-primary">Continuer mes achats</a>
+        <a asp-controller="Order" asp-action="Index" class="btn btn-outline-secondary">Voir mes commandes</a>
     </div>
 </div>

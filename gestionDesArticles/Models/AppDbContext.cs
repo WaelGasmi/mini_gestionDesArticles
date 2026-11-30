@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 
 
-namespace gestionDesArticles.Models
+namespace GestionDesArticles.Models
 {
 
 

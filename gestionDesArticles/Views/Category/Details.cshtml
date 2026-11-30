@@ -1,21 +1,40 @@
-@model gestionDesArticles.Models.Category
+@model GestionDesArticles.Models.Category
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Détails de la catégorie";
 }
 
-<h1>Details</h1>
+@await Html.PartialAsync("_Breadcrumb", new List<BreadcrumbItem>
+{
+    new BreadcrumbItem("Accueil", "/"),
+    new BreadcrumbItem("Catégories", "/Category/Index"),
+    new BreadcrumbItem(Model.CategoryName)
+})
 
-<div>
-    <h4>Category</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">@Html.DisplayNameFor(model => model.CategoryName)</dt>
-        <dd class="col-sm-10">@Html.DisplayFor(model => model.CategoryName)</dd>
-    </dl>
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Catégorie</span>
+        <h1>@Model.CategoryName</h1>
+        <p class="page-subtitle">Référence #@Model.CategoryId</p>
+    </div>
 </div>
 
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.CategoryId">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+<div class="card">
+    <div class="card-body">
+        <dl class="detail-specs mb-0">
+            <div>
+                <dt>Nom</dt>
+                <dd>@Model.CategoryName</dd>
+            </div>
+            <div>
+                <dt>Référence</dt>
+                <dd>#@Model.CategoryId</dd>
+            </div>
+        </dl>
+    </div>
+    <div class="card-body border-top d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.CategoryId" class="btn btn-primary">Modifier</a>
+        <a asp-action="Delete" asp-route-id="@Model.CategoryId" class="btn btn-danger">Supprimer</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Retour à la liste</a>
+    </div>
 </div>

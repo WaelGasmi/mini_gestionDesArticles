@@ -1,2 +1,26 @@
-<h1 class="text-danger">Not Found</h1>
-<h6 class="text-danger">@ViewBag.ErrorMessage</h6>
+@{
+    ViewData["Title"] = "Page introuvable";
+}
+
+@await Html.PartialAsync("_Breadcrumb", new List<BreadcrumbItem>
+{
+    new BreadcrumbItem("Accueil", "/"),
+    new BreadcrumbItem("Page introuvable")
+})
+
+<div class="empty-state">
+    <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.2-3.2" />
+            <path d="M8.5 8.5 13.5 13.5M13.5 8.5 8.5 13.5" />
+        </svg>
+    </div>
+    <h1>Page introuvable</h1>
+    <p class="text-muted">@(ViewBag.ErrorMessage ?? "La ressource demandée est introuvable ou n’existe plus.")</p>
+    <div class="d-flex gap-2 justify-content-center flex-wrap mt-2">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Retour à l’accueil</a>
+        <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary">Voir les articles</a>
+    </div>
+</div>

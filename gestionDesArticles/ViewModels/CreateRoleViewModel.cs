@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace gestionDesArticles.ViewModels
+namespace GestionDesArticles.ViewModels
 {
     public class CreateRoleViewModel
     {

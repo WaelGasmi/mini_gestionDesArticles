@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace gestionDesArticles.Migrations
+namespace GestionDesArticles.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration

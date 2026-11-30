@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using gestionDesArticles.Models;
+using GestionDesArticles.Models;
 
 #nullable disable
 
-namespace gestionDesArticles.Migrations
+namespace GestionDesArticles.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     [Migration("20261013145214_Order_Migration")]
@@ -223,7 +223,7 @@ namespace gestionDesArticles.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("gestionDesArticles.Models.Category", b =>
+            modelBuilder.Entity("GestionDesArticles.Models.Category", b =>
                 {
                     b.Property<int>("CategoryId")
                         .ValueGeneratedOnAdd()
@@ -240,7 +240,7 @@ namespace gestionDesArticles.Migrations
                     b.ToTable("Categories");
                 });
 
-            modelBuilder.Entity("gestionDesArticles.Models.Order", b =>
+            modelBuilder.Entity("GestionDesArticles.Models.Order", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -277,7 +277,7 @@ namespace gestionDesArticles.Migrations
                     b.ToTable("Orders");
                 });
 
-            modelBuilder.Entity("gestionDesArticles.Models.OrderItem", b =>
+            modelBuilder.Entity("GestionDesArticles.Models.OrderItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -305,7 +305,7 @@ namespace gestionDesArticles.Migrations
                     b.ToTable("OrderItems");
                 });
 
-            modelBuilder.Entity("gestionDesArticles.Models.Product", b =>
+            modelBuilder.Entity("GestionDesArticles.Models.Product", b =>
                 {
                     b.Property<int>("ProductId")
                         .ValueGeneratedOnAdd()
@@ -389,7 +389,7 @@ namespace gestionDesArticles.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("gestionDesArticles.Models.Order", b =>
+            modelBuilder.Entity("GestionDesArticles.Models.Order", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
                         .WithMany()
@@ -400,9 +400,9 @@ namespace gestionDesArticles.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("gestionDesArticles.Models.OrderItem", b =>
+            modelBuilder.Entity("GestionDesArticles.Models.OrderItem", b =>
                 {
-                    b.HasOne("gestionDesArticles.Models.Order", "Order")
+                    b.HasOne("GestionDesArticles.Models.Order", "Order")
                         .WithMany("Items")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -411,9 +411,9 @@ namespace gestionDesArticles.Migrations
                     b.Navigation("Order");
                 });
 
-            modelBuilder.Entity("gestionDesArticles.Models.Product", b =>
+            modelBuilder.Entity("GestionDesArticles.Models.Product", b =>
                 {
-                    b.HasOne("gestionDesArticles.Models.Category", "Category")
+                    b.HasOne("GestionDesArticles.Models.Category", "Category")
                         .WithMany("Products")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -422,12 +422,12 @@ namespace gestionDesArticles.Migrations
                     b.Navigation("Category");
                 });
 
-            modelBuilder.Entity("gestionDesArticles.Models.Category", b =>
+            modelBuilder.Entity("GestionDesArticles.Models.Category", b =>
                 {
                     b.Navigation("Products");
                 });
 
-            modelBuilder.Entity("gestionDesArticles.Models.Order", b =>
+            modelBuilder.Entity("GestionDesArticles.Models.Order", b =>
                 {
                     b.Navigation("Items");
                 });

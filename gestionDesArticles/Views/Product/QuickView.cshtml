@@ -1,0 +1,36 @@
+@model GestionDesArticles.Models.Product
+@{
+    Layout = null;
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+    var photoPath = "~/images/" + (Model.Image ?? "noimage.jpg");
+    var enStock = Model.QteStock > 0;
+}
+<div class="row g-3 align-items-center">
+    <div class="col-md-5">
+        <div class="detail-media">
+            <img src="@photoPath" asp-append-version="true" alt="@Model.Name" loading="lazy" />
+            <span class="product-cat">@(Model.Category?.CategoryName ?? "Sans catégorie")</span>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <span class="eyebrow">@(Model.Category?.CategoryName ?? "Article")</span>
+        <h4 class="mb-2">@Model.Name</h4>
+        <div class="detail-price mb-2">@Model.Price.ToString("N3", culture) <small>TND</small></div>
+        <p class="stock-badge @(enStock ? "in" : "out") mb-3">@(enStock ? "En stock" : "Rupture de stock")</p>
+        <dl class="detail-specs mb-3">
+            <div><dt>Référence</dt><dd>#@Model.ProductId</dd></div>
+            <div><dt>Quantité disponible</dt><dd>@Model.QteStock unité(s)</dd></div>
+        </dl>
+        <div class="detail-actions">
+            @if (enStock)
+            {
+                <a asp-controller="Panier" asp-action="AddProduct" asp-route-id="@Model.ProductId" class="btn btn-primary" data-add-to-cart="@Model.ProductId">Ajouter au panier</a>
+            }
+            else
+            {
+                <button type="button" class="btn btn-primary" disabled>Rupture</button>
+            }
+            <a asp-controller="Product" asp-action="Details" asp-route-id="@Model.ProductId" class="btn btn-outline-secondary">Voir la fiche</a>
+        </div>
+    </div>
+</div>

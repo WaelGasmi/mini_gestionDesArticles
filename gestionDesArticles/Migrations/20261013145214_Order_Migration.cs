@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace gestionDesArticles.Migrations
+namespace GestionDesArticles.Migrations
 {
     /// <inheritdoc />
     public partial class Order_Migration : Migration

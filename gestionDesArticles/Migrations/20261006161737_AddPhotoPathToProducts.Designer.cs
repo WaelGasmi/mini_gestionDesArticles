@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using gestionDesArticles.Models;
+using GestionDesArticles.Models;
 
 #nullable disable
 
-namespace gestionDesArticles.Migrations
+namespace GestionDesArticles.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     [Migration("20261006161737_AddPhotoPathToProducts")]
@@ -24,7 +24,7 @@ namespace gestionDesArticles.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("gestionDesArticles.Models.Category", b =>
+            modelBuilder.Entity("GestionDesArticles.Models.Category", b =>
                 {
                     b.Property<int>("CategoryId")
                         .ValueGeneratedOnAdd()
@@ -41,7 +41,7 @@ namespace gestionDesArticles.Migrations
                     b.ToTable("Categories");
                 });
 
-            modelBuilder.Entity("gestionDesArticles.Models.Product", b =>
+            modelBuilder.Entity("GestionDesArticles.Models.Product", b =>
                 {
                     b.Property<int>("ProductId")
                         .ValueGeneratedOnAdd()
@@ -74,9 +74,9 @@ namespace gestionDesArticles.Migrations
                     b.ToTable("Products");
                 });
 
-            modelBuilder.Entity("gestionDesArticles.Models.Product", b =>
+            modelBuilder.Entity("GestionDesArticles.Models.Product", b =>
                 {
-                    b.HasOne("gestionDesArticles.Models.Category", "Category")
+                    b.HasOne("GestionDesArticles.Models.Category", "Category")
                         .WithMany("Products")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -85,7 +85,7 @@ namespace gestionDesArticles.Migrations
                     b.Navigation("Category");
                 });
 
-            modelBuilder.Entity("gestionDesArticles.Models.Category", b =>
+            modelBuilder.Entity("GestionDesArticles.Models.Category", b =>
                 {
                     b.Navigation("Products");
                 });

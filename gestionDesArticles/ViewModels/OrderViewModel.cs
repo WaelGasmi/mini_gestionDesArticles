@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace gestionDesArticles.ViewModels
+namespace GestionDesArticles.ViewModels
 {
     public class OrderViewModel
     {

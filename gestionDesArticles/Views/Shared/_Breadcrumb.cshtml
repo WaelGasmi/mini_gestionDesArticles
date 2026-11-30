@@ -1,0 +1,31 @@
+@model IEnumerable<GestionDesArticles.Models.BreadcrumbItem>
+
+@if (Model != null && Model.Any())
+{
+    var elements = Model.ToList();
+
+    <nav class="breadcrumb-nav" aria-label="Fil d'Ariane">
+        <ol>
+            @for (int i = 0; i < elements.Count; i++)
+            {
+                var element = elements[i];
+
+                <li>
+                    @if (i > 0)
+                    {
+                        <span class="sep" aria-hidden="true">/</span>
+                    }
+
+                    @if (!string.IsNullOrEmpty(element.Url))
+                    {
+                        <a href="@element.Url">@element.Label</a>
+                    }
+                    else
+                    {
+                        <span class="current" aria-current="page">@element.Label</span>
+                    }
+                </li>
+            }
+        </ol>
+    </nav>
+}

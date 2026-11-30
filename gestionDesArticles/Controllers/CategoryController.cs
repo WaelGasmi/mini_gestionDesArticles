@@ -1,9 +1,9 @@
-﻿using gestionDesArticles.Models;
-using gestionDesArticles.Models.Repositories;
+﻿using GestionDesArticles.Models;
+using GestionDesArticles.Models.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace gestionDesArticles.Controllers
+namespace GestionDesArticles.Controllers
 {
     [Authorize(Roles = "Admin,Manager")]
     public class CategoryController : Controller

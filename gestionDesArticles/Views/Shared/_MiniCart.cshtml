@@ -1,0 +1,49 @@
+@using GestionDesArticles.Models.Help
+@inject ICartService Cart
+@{
+    var items = Cart.GetItems();
+    var total = Cart.GetSubTotal();
+    var culture = CultureInfo.GetCultureInfo("fr-FR");
+}
+
+@if (items.Count == 0)
+{
+    <div class="mini-cart-empty">
+        <strong>Votre panier est vide</strong>
+        <span>Découvrez nos articles.</span>
+        <a class="btn btn-primary btn-sm mt-2" asp-controller="Product" asp-action="Index">Voir le catalogue</a>
+    </div>
+}
+else
+{
+    <div class="mini-cart-items">
+        @foreach (var item in items.Take(4))
+        {
+            <a class="mini-cart-item" asp-controller="Product" asp-action="Details"
+               asp-route-id="@item.Prod.ProductId">
+                <img src="~/images/@(item.Prod.Image ?? "noimage.jpg")" alt="@item.Prod.Name"
+                     width="44" height="44" loading="lazy" />
+                <span class="mini-cart-info">
+                    <span class="mini-cart-name">@item.Prod.Name</span>
+                    <span class="mini-cart-meta">
+                        @item.quantite × @item.Prod.Price.ToString("N3", culture) TND
+                    </span>
+                </span>
+                <span class="mini-cart-price">@item.TotalPrice.ToString("N3", culture)</span>
+            </a>
+        }
+
+        @if (items.Count > 4)
+        {
+            <div class="mini-cart-more">+ @(items.Count - 4) autre(s) article(s)</div>
+        }
+    </div>
+
+    <div class="mini-cart-footer">
+        <div class="mini-cart-total">
+            <span>Sous-total</span>
+            <strong>@total.ToString("N3", culture) TND</strong>
+        </div>
+        <a class="btn btn-primary w-100" asp-controller="Panier" asp-action="Index">Voir le panier</a>
+    </div>
+}

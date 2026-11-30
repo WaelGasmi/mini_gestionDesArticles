@@ -1,4 +1,4 @@
-namespace gestionDesArticles.Models
+namespace GestionDesArticles.Models
 {
     public class ErrorViewModel
     {

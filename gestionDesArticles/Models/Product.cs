@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace gestionDesArticles.Models
+namespace GestionDesArticles.Models
 {
     public class Product
     {
@@ -8,6 +8,7 @@ namespace gestionDesArticles.Models
 
         [Required]
         [StringLength(50, MinimumLength = 5)]
+        [Display(Name = "Nom :")]
         public string Name { get; set; }
 
         [Required]

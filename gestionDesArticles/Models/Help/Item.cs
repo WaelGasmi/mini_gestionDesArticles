@@ -1,6 +1,6 @@
-using gestionDesArticles.Models;
+using GestionDesArticles.Models;
 
-namespace gestionDesArticles.Models.Help
+namespace GestionDesArticles.Models.Help
 {
     public class Item
     {

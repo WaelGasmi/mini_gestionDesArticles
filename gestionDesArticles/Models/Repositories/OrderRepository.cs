@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace gestionDesArticles.Models.Repositories
+namespace GestionDesArticles.Models.Repositories
 {
     public class OrderRepository : IOrderRepository
     {
@@ -22,6 +22,23 @@ namespace gestionDesArticles.Models.Repositories
             return context.Orders
                 .Include(o => o.Items)
                 .FirstOrDefault(o => o.Id == id);
+        }
+
+        public IList<Order> GetAll()
+        {
+            return context.Orders
+                .Include(o => o.Items)
+                .OrderByDescending(o => o.OrderDate)
+                .ToList();
+        }
+
+        public IList<Order> GetByUserId(string userId)
+        {
+            return context.Orders
+                .Include(o => o.Items)
+                .Where(o => o.UserId == userId)
+                .OrderByDescending(o => o.OrderDate)
+                .ToList();
         }
     }
 }

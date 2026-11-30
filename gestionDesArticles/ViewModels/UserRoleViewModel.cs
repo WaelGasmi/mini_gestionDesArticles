@@ -1,4 +1,4 @@
-﻿namespace gestionDesArticles.ViewModels
+﻿namespace GestionDesArticles.ViewModels
 {
     public class UserRoleViewModel
     {

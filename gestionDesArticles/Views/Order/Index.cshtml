@@ -1,0 +1,70 @@
+@model IEnumerable<GestionDesArticles.Models.Order>
+
+@{
+    ViewData["Title"] = "Mes commandes";
+    var commandes = Model.ToList();
+    var culture = CultureInfo.GetCultureInfo("fr-FR");
+}
+
+@await Html.PartialAsync("_Breadcrumb", new List<BreadcrumbItem>
+{
+    new BreadcrumbItem("Accueil", "/"),
+    new BreadcrumbItem("Mes commandes")
+})
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Compte</span>
+        <h1>Mes commandes</h1>
+        <p class="page-subtitle">Suivez l’historique de vos achats.</p>
+    </div>
+</div>
+
+@if (commandes.Count == 0)
+{
+    <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 7h15l-1.6 9.5H8.2L6 7z" />
+                <path d="M6 7 5 4H2" />
+            </svg>
+        </div>
+        <h3>Aucune commande pour le moment</h3>
+        <p class="text-muted">Vos commandes apparaîtront ici après votre premier achat.</p>
+        <a asp-controller="Product" asp-action="Index" class="btn btn-primary mt-2">Découvrir les articles</a>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Commande</th>
+                        <th>Date</th>
+                        <th>Articles</th>
+                        <th>Montant</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var commande in commandes)
+                    {
+                        <tr>
+                            <td class="fw-semibold">#@commande.Id</td>
+                            <td>@commande.OrderDate.ToString("dd/MM/yyyy à HH:mm")</td>
+                            <td>@(commande.Items?.Sum(i => i.Quantity) ?? 0)</td>
+                            <td class="fw-semibold">@commande.TotalAmount.ToString("N3", culture) TND</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@commande.Id"
+                                   class="btn btn-outline-secondary btn-sm">Détails</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,55 +1,57 @@
 ﻿@using Microsoft.AspNetCore.Identity
 @model IEnumerable<IdentityRole>
+
 @{
-ViewBag.Title = "All Roles";
+    ViewBag.Title = "Les rôles";
 }
-<h1>All Roles</h1>
+
+@await Html.PartialAsync("_Breadcrumb", new List<BreadcrumbItem>
+{
+    new BreadcrumbItem("Accueil", "/"),
+    new BreadcrumbItem("Administration"),
+    new BreadcrumbItem("Rôles")
+})
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Administration</span>
+        <h1>Les rôles</h1>
+        <p class="page-subtitle">Gérez les rôles et leurs utilisateurs.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="CreateRole" asp-controller="Admin">+ Nouveau rôle</a>
+</div>
+
 @if (Model.Any())
 {
-<a class="btn btn-primary mb-3" style="width:auto" asp-action="CreateRole"
-asp-controller="Admin">Add new role</a>
-foreach (var role in Model)
-{
-<div class="card mb-3">
-<div class="card-header"> Role Id : @role.Id </div>
-<div class="card-body"> <h5 class="card-title">@role.Name</h5> </div>
-<div class="card-footer">
-<form method="post" asp-action="DeleteRole" asp-route-id="@role.Id">
-<a asp-controller="Admin" asp-action="EditRole"
-asp-route-id="@role.Id" class="btn btn-primary">Edit</a>
+    foreach (var role in Model)
+    {
+        <div class="card mb-3">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <span class="fw-semibold">@role.Name</span>
+                <small class="text-muted">ID : @role.Id</small>
+            </div>
 
-<span id="confirmDeleteSpan_@role.Id" style="display:none">
-<span>Are you sure you want to delete?</span>
-<button type="submit" class="btn btn-danger">Yes</button>
-<a href="#" class="btn btn-primary"
-onclick="confirmDelete('@role.Id', false)">No</a>
-</span>
+            <div class="card-body d-flex flex-wrap gap-2">
+                <a asp-controller="Admin" asp-action="EditRole" asp-route-id="@role.Id"
+                   class="btn btn-outline-secondary btn-sm">Modifier</a>
 
-<span id="deleteSpan_@role.Id">
-<a href="#" class="btn btn-danger"
-onclick="confirmDelete('@role.Id', true)">Delete</a>
-</span>
-</form>
-</div>
-</div>
+                <form method="post" asp-action="DeleteRole" asp-route-id="@role.Id">
+                    <button type="submit" class="btn btn-danger btn-sm"
+                            data-confirm="Supprimer définitivement le rôle « @role.Name » ?">
+                        Supprimer
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
 }
-}else
+else
 {
-<div class="card">
-<div class="card-header">
-No roles created yet
-</div>
-<div class="card-body">
-<h5 class="card-title">
-
-Use the button below to create a role
-
-</h5>
-
-<a class="btn btn-primary" style="width:auto"
-asp-controller="Admin" asp-action="CreateRole">
-Create Role
-</a>
-</div>
-</div>
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <h5 class="mb-1">Aucun rôle créé</h5>
+            <p class="text-muted mb-3">Commencez par créer un rôle.</p>
+            <a class="btn btn-primary" asp-controller="Admin" asp-action="CreateRole">Créer un rôle</a>
+        </div>
+    </div>
 }

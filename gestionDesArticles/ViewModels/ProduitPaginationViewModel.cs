@@ -1,7 +1,7 @@
-using gestionDesArticles.Models;
+using GestionDesArticles.Models;
 using System.Collections.Generic;
 
-namespace gestionDesArticles.ViewModels
+namespace GestionDesArticles.ViewModels
 {
     public class ProduitPaginationViewModel
     {

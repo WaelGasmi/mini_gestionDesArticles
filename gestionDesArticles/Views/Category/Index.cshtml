@@ -1,32 +1,76 @@
-@model IEnumerable<gestionDesArticles.Models.Category>
+@model IEnumerable<GestionDesArticles.Models.Category>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Catégories";
+    var categories = Model.ToList();
 }
 
-<h1>Index</h1>
-
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>@Html.DisplayNameFor(model => model.CategoryName)</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model)
+@await Html.PartialAsync("_Breadcrumb", new List<BreadcrumbItem>
 {
-    <tr>
-        <td>@Html.DisplayFor(model => item.CategoryName)</td>
-        <td>
-            <a asp-action="Edit" asp-route-id="@item.CategoryId">Edit</a> |
-            <a asp-action="Details" asp-route-id="@item.CategoryId">Details</a> |
-            <a asp-action="Delete" asp-route-id="@item.CategoryId">Delete</a>
-        </td>
-    </tr>
+    new BreadcrumbItem("Accueil", "/"),
+    new BreadcrumbItem("Catégories")
+})
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Catalogue</span>
+        <h1>Catégories</h1>
+        <p class="page-subtitle">@categories.Count catégorie(s)</p>
+    </div>
+    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Nouvelle catégorie</a>
+    }
+</div>
+
+@if (categories.Count == 0)
+{
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <h5 class="mb-1">Aucune catégorie</h5>
+            <p class="text-muted mb-3">Créez une catégorie pour classer vos articles.</p>
+            @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+            {
+                <a asp-action="Create" class="btn btn-primary">Créer une catégorie</a>
+            }
+        </div>
+    </div>
 }
-    </tbody>
-</table>
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in categories)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@item.CategoryName</td>
+                            <td class="text-end">
+                                @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                                {
+                                    <a asp-action="Details" asp-route-id="@item.CategoryId"
+                                       class="btn btn-outline-secondary btn-sm">Détails</a>
+                                    <a asp-action="Edit" asp-route-id="@item.CategoryId"
+                                       class="btn btn-outline-secondary btn-sm">Modifier</a>
+                                    <a asp-action="Delete" asp-route-id="@item.CategoryId"
+                                       class="btn btn-danger btn-sm">Supprimer</a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

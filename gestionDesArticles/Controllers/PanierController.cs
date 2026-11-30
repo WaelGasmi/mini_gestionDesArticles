@@ -1,112 +1,182 @@
-using gestionDesArticles.Models;
-using gestionDesArticles.Models.Help;
-using gestionDesArticles.Models.Repositories;
-using gestionDesArticles.ViewModels;
+using GestionDesArticles.Models;
+using GestionDesArticles.Models.Help;
+using GestionDesArticles.Models.Repositories;
+using GestionDesArticles.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
-namespace gestionDesArticles.Controllers
+namespace GestionDesArticles.Controllers
 {
     public class PanierController : Controller
     {
         readonly IProductRepository productRepository;
         readonly IOrderRepository orderRepository;
+        readonly ICartService cart;
         private readonly UserManager<IdentityUser> userManager;
 
         public PanierController(IProductRepository productRepository,
                                 IOrderRepository orderRepository,
+                                ICartService cart,
                                 UserManager<IdentityUser> userManager)
         {
             this.productRepository = productRepository;
             this.orderRepository = orderRepository;
+            this.cart = cart;
             this.userManager = userManager;
         }
 
         public ActionResult Index()
         {
-            ViewBag.Liste = ListeCart.Instance.Items;
-            ViewBag.total = ListeCart.Instance.GetSubTotal();
+            ViewBag.Liste = cart.GetItems();
+            ViewBag.total = cart.GetSubTotal();
             return View();
         }
 
+        // Partiel rafraîchi en AJAX dans le menu du header
+        public IActionResult MiniCart()
+        {
+            return PartialView("_MiniCart");
+        }
+
+        // Ajout depuis la fiche ou la carte produit (navigation normale)
         public ActionResult AddProduct(int id)
         {
-            Product pp = productRepository.GetById(id);
-            ListeCart.Instance.AddItem(pp);
-            ViewBag.Liste = ListeCart.Instance.Items;
-            ViewBag.total = ListeCart.Instance.GetSubTotal();
-            return View();
-        }
+            Product? product = productRepository.GetById(id);
 
-        [HttpPost]
-        public ActionResult PlusProduct(int id)
-        {
-            Product pp = productRepository.GetById(id);
-            ListeCart.Instance.AddItem(pp);
-
-            Item trouve = null;
-            foreach (Item a in ListeCart.Instance.Items)
+            if (product == null)
             {
-                if (a.Prod.ProductId == pp.ProductId)
-                    trouve = a;
+                return NotFound();
             }
 
-            var results = new
+            if (!cart.Add(id))
             {
-                ct = 1,
-                Total = ListeCart.Instance.GetSubTotal(),
-                Quatite = trouve.quantite,
-                TotalRow = trouve.TotalPrice
-            };
-            return Json(results);
-        }
-
-        [HttpPost]
-        public ActionResult MinusProduct(int id)
-        {
-            Product pp = productRepository.GetById(id);
-            ListeCart.Instance.SetLessOneItem(pp);
-
-            Item trouve = null;
-            foreach (Item a in ListeCart.Instance.Items)
-            {
-                if (a.Prod.ProductId == pp.ProductId)
-                    trouve = a;
-            }
-
-            if (trouve != null)
-            {
-                var results = new
-                {
-                    Total = ListeCart.Instance.GetSubTotal(),
-                    Quatite = trouve.quantite,
-                    TotalRow = trouve.TotalPrice,
-                    ct = 1
-                };
-                return Json(results);
+                TempData["ErrorMessage"] = product.QteStock <= 0
+                    ? $"« {product.Name} » est en rupture de stock."
+                    : $"Le stock de « {product.Name} » est insuffisant.";
             }
             else
             {
-                var results = new
-                {
-                    ct = 0
-                };
-                return Json(results);
+                TempData["SuccessMessage"] = $"« {product.Name} » a été ajouté au panier.";
             }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Ajout en AJAX depuis les cartes produits
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult AddProductAjax(int id)
+        {
+            Product? product = productRepository.GetById(id);
+
+            if (product == null)
+            {
+                return Json(new { success = false, message = "Article introuvable." });
+            }
+
+            if (product.QteStock <= 0)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = $"« {product.Name} » est en rupture de stock.",
+                    count = cart.GetCount(),
+                    total = cart.GetSubTotal()
+                });
+            }
+
+            if (!cart.Add(id))
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = $"Stock insuffisant (maximum {product.QteStock} unité(s)).",
+                    count = cart.GetCount(),
+                    total = cart.GetSubTotal()
+                });
+            }
+
+            return Json(new
+            {
+                success = true,
+                message = $"« {product.Name} » ajouté au panier.",
+                count = cart.GetCount(),
+                total = cart.GetSubTotal()
+            });
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult PlusProduct(int id)
+        {
+            bool ajouté = cart.Plus(id);
+
+            var article = cart.GetItems().FirstOrDefault(a => a.Prod.ProductId == id);
+
+            if (article == null)
+            {
+                return Json(new { ct = 0, count = cart.GetCount(), total = cart.GetSubTotal() });
+            }
+
+            return Json(new
+            {
+                ct = 1,
+                Total = cart.GetSubTotal(),
+                Quatite = article.quantite,
+                TotalRow = article.TotalPrice,
+                Count = cart.GetCount(),
+                total = cart.GetSubTotal(),
+                count = cart.GetCount(),
+                maxReached = !ajouté
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult MinusProduct(int id)
+        {
+            cart.Minus(id);
+
+            var article = cart.GetItems().FirstOrDefault(a => a.Prod.ProductId == id);
+
+            if (article == null)
+            {
+                return Json(new
+                {
+                    ct = 0,
+                    Total = cart.GetSubTotal(),
+                    total = cart.GetSubTotal(),
+                    count = cart.GetCount(),
+                    Count = cart.GetCount()
+                });
+            }
+
+            return Json(new
+            {
+                ct = 1,
+                Total = cart.GetSubTotal(),
+                Quatite = article.quantite,
+                TotalRow = article.TotalPrice,
+                total = cart.GetSubTotal(),
+                count = cart.GetCount(),
+                Count = cart.GetCount()
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult RemoveProduct(int id)
         {
-            Product pp = productRepository.GetById(id);
-            ListeCart.Instance.RemoveItem(pp);
+            cart.Remove(id);
 
-            var results = new
+            return Json(new
             {
-                Total = ListeCart.Instance.GetSubTotal(),
-            };
-            return Json(results);
+                Total = cart.GetSubTotal(),
+                total = cart.GetSubTotal(),
+                count = cart.GetCount(),
+                Count = cart.GetCount()
+            });
         }
 
         [Authorize]
@@ -124,8 +194,8 @@ namespace gestionDesArticles.Controllers
                 return RedirectToAction("Login", "Account", new { returnUrl = Request.Path });
             }
 
-            var cartItems = ListeCart.Instance.Items.ToList();
-            var totalAmount = ListeCart.Instance.GetSubTotal();
+            var cartItems = cart.GetItems().ToList();
+            var totalAmount = cart.GetSubTotal();
 
             var viewModel = new OrderViewModel
             {
@@ -154,14 +224,14 @@ namespace gestionDesArticles.Controllers
                     return RedirectToAction("Login", "Account", new { returnUrl = Request.Path });
                 }
 
-                var cartItems = ListeCart.Instance.Items.ToList();
+                var cartItems = cart.GetItems().ToList();
                 model.CartItems = cartItems.Select(item => new CartItemViewModel
                 {
                     ProductName = item.Prod.Name,
                     Quantity = item.quantite,
                     Price = item.Prod.Price
                 }).ToList();
-                model.TotalAmount = ListeCart.Instance.GetSubTotal();
+                model.TotalAmount = cart.GetSubTotal();
 
                 var order = new Order
                 {
@@ -180,7 +250,7 @@ namespace gestionDesArticles.Controllers
                 };
 
                 orderRepository.Add(order);
-                ListeCart.Instance.Items.Clear();
+                cart.Clear();
 
                 TempData["SuccessMessage"] = "Votre commande a été passée avec succès.";
                 return RedirectToAction("Confirmation", new { orderId = order.Id });

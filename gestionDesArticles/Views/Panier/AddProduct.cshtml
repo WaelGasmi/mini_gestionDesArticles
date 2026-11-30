@@ -1,65 +1,84 @@
 @{
     ViewBag.Title = "Ajouter Produit";
+    var culture = CultureInfo.GetCultureInfo("fr-FR");
 }
-<h2>Mon panier</h2>
-<body>
-    <div>
-        @if (ViewBag.Liste.Count > 0)
-        {
-            <table class="table table-hover">
-                <tr class="carousel">
-                    <th>
-                        <h5><strong>Produit</strong></h5>
-                    </th>
-                    <th class="danger">
-                        <h5><strong>Description</strong></h5>
-                    </th>
-                </tr>
-                @foreach (var item in ViewBag.Liste)
-                {
-                    <tr id="row-@item.Prod.ProductId">
-                        <td> <img src="~/images/@item.Prod.Image" style="width:250px;height:250px"> </td>
-                        <td>
-                            <h5>Nom : @item.Prod.Name </h5><hr />
-                            <h5>Catégorie : @item.Prod.Category.CategoryName </h5><hr />
-                            <h5>Quantité : <span id="quantite_@item.Prod.ProductId">@item.quantite</span></h5><hr />
 
-                            <a href="#" class="PlusProducts" data-id="@item.Prod.ProductId">
-                                <img src="~/images/add.png" style="width:50px;height:50px"> </a>
-                            <a href="#" class="MinProducts" data-id="@item.Prod.ProductId">
-                                <img src="~/images/moin.png" style="width:50px;height:50px"> </a>
-                            <a href="#" class="RemoveLink" data-id="@item.Prod.ProductId">
-                                <img src="~/images/delet.png" style="width:50px;height:50px"> </a>
-                            <div>
-                                <hr />
-                                <h5>Prix de <span id="rquantite_@item.Prod.ProductId">@item.quantite</span> article(s) : <span
-                                id="total_@item.Prod.ProductId">@item.TotalPrice</span></h5><hr />
-                            </div>
-                        </td>
-                    </tr>
-                }
-            </table>
-            <div>
-                <h5><strong>Prix total à payer : @ViewBag.total</strong></h5>
-            </div>
-            @if (ViewBag.total > 0)
-            {
-                <div>
-                    <a href="~/Product/Index" class="btn btn-secondary" role="button">Home</a>
-                    <a href="~/Panier/Checkout" class="btn btn-success" role="button">Commander »</a>
-                </div>
-            }
-        }
-        else
+@await Html.PartialAsync("_Breadcrumb", new List<BreadcrumbItem>
+{
+    new BreadcrumbItem("Accueil", "/"),
+    new BreadcrumbItem("Mon panier", "/Panier/Index"),
+    new BreadcrumbItem("Article ajouté")
+})
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Panier</span>
+        <h1>Mon panier</h1>
+        <p class="page-subtitle">Votre article a bien été ajouté.</p>
+    </div>
+    <a href="~/Product/Index" class="btn btn-outline-secondary">Continuer mes achats</a>
+</div>
+
+@if (ViewBag.Liste.Count > 0)
+{
+    <div class="cart-list">
+        @foreach (var item in ViewBag.Liste)
         {
-            <div class="text-center mt-5">
-                <img src="~/images/panier_vide.png" alt="Panier vide" style="width:200px;height:auto;" />
-                <h3 class="mt-3 text-muted">Votre panier est vide !</h3>
-                <p class="text-muted">Partez à la découverte de nos produits et faites-vous plaisir 😊</p>
-                <a href="~/Product/Index" class="btn btn-primary mt-3">Voir les produits</a>
+            <div class="cart-item" id="row-@item.Prod.ProductId">
+
+                <img class="cart-thumb" src="~/images/@(item.Prod.Image ?? "noimage.jpg")"
+                     alt="@item.Prod.Name" width="96" height="96" loading="lazy" decoding="async" data-fade />
+
+                <div class="cart-info">
+                    <h5>@item.Prod.Name</h5>
+                    <span class="cart-cat">@item.Prod.Category.CategoryName</span>
+
+                    <div class="cart-qty">
+                        <a href="#" class="qty-btn MinProducts" data-id="@item.Prod.ProductId"
+                           aria-label="Diminuer la quantité">−</a>
+                        <span id="quantite_@item.Prod.ProductId">@item.quantite</span>
+                        <a href="#" class="qty-btn PlusProducts" data-id="@item.Prod.ProductId"
+                           aria-label="Augmenter la quantité">+</a>
+                    </div>
+                </div>
+
+                <div class="cart-line-total">
+                    <span class="muted">
+                        Prix de <span id="rquantite_@item.Prod.ProductId">@item.quantite</span> article(s)
+                    </span>
+                    <strong>
+                        <span id="total_@item.Prod.ProductId">@Convert.ToDecimal(item.TotalPrice).ToString("N3", culture)</span>
+                        <small class="cur">TND</small>
+                    </strong>
+                </div>
+
+                <a href="#" class="cart-remove RemoveLink" data-id="@item.Prod.ProductId"
+                   title="Retirer du panier" aria-label="Retirer du panier">&times;</a>
+
             </div>
         }
     </div>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="~/js/Monscript.js" type="text/javascript"></script>
-</body>
+
+    <div class="cart-summary">
+        <span>Total à payer</span>
+        <strong>
+            <span id="totalapayer">@Convert.ToDecimal(ViewBag.total).ToString("N3", culture)</span>
+            <small class="cur">TND</small>
+        </strong>
+        <a href="~/Panier/Checkout" class="btn btn-primary" role="button">Commander »</a>
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M22.73,22.73L1.27,1.27L0,2.54L4.39,6.93L6.6,11.59L5.25,14.04C5.09,14.32 5,14.65 5,15A2,2 0 0,0 7,17H14.46L15.84,18.38C15.34,18.74 15,19.33 15,20A2,2 0 0,0 17,22C17.67,22 18.26,21.67 18.62,21.16L21.46,24L22.73,22.73M7.42,15A0.25,0.25 0 0,1 7.17,14.75L7.2,14.63L8.1,13H10.46L12.46,15H7.42M15.55,13C16.3,13 16.96,12.59 17.3,11.97L20.88,5.5C20.96,5.34 21,5.17 21,5A1,1 0 0,0 20,4H6.54L15.55,13M7,18A2,2 0 0,0 5,20A2,2 0 0,0 7,22A2,2 0 0,0 9,20A2,2 0 0,0 7,18Z" />
+            </svg>
+        </div>
+        <h3>Votre panier est vide</h3>
+        <p class="text-muted">Partez à la découverte de nos produits et faites-vous plaisir.</p>
+        <a href="~/Product/Index" class="btn btn-primary mt-2">Voir les produits</a>
+    </div>
+}
+
